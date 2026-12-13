@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Face & Style Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0d;--panel:#14161b;--line:#292d35;--muted:#a4a9b4;--white:#f4f5f7;--accent:#cbd0da}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:25px 20px 18px;border-bottom:1px solid var(--line);background:#0d0f13}
+.wrap{max-width:900px;margin:auto;padding:0 18px}h1{font-size:25px;letter-spacing:.08em;margin:0}header p{color:var(--muted);margin:5px 0 0}
+main{padding:22px 0 50px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 7px}p{margin:7px 0;color:var(--muted)}
+label{display:block;font-weight:600;margin:13px 0 6px}
+select,input[type=text]{width:100%;padding:12px;border:1px solid #3a3f49;border-radius:10px;background:#0d0f13;color:var(--white);font:inherit}
+input[type=file]{width:100%;color:var(--muted);margin:8px 0}
+.preview{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;background:#0d0f13;display:none;border:1px solid var(--line)}
+.placeholder{aspect-ratio:4/5;border:1px dashed #414651;border-radius:12px;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted)}
+button{background:#e6e8ed;color:#101216;border:0;border-radius:11px;padding:12px 17px;font-weight:750;font-size:14px;cursor:pointer}
+button.secondary{background:#242832;color:#f4f5f7;border:1px solid #3a3f49}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.result{display:none}.result h2{margin-bottom:5px}.tip{padding:13px;background:#0e1014;border:1px solid var(--line);border-radius:12px;margin:10px 0}.tip strong{display:block;margin-bottom:3px}
+.note{font-size:12px;color:#9298a4}.tag{display:inline-block;border:1px solid #3a3f49;border-radius:99px;padding:4px 9px;color:#cbd0da;font-size:12px;margin:3px 4px 3px 0}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.wrap{padding:0 14px}header{padding:21px 14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>FACE & STYLE STUDIO</h1><p>Personal grooming and style ideas · Free · No scores or paid tiers</p></div></header>
+<main class="wrap">
+<div class="grid">
+<section class="card">
+<h2>01 / Add a photo (optional)</h2>
+<div class="placeholder" id="placeholder">Choose a clear, well-lit photo to preview here.<br><span class="note">Your photo stays in this browser page; it is not uploaded anywhere by this demo.</span></div>
+<img id="preview" class="preview" alt="Your selected photo preview">
+<input id="photo" type="file" accept="image/*">
+<p class="note">This prototype does not automatically scan facial features or judge appearance. The photo is only shown as a preview.</p>
+</section>
+<section class="card">
+<h2>02 / Your style preferences</h2>
+<label for="hair">Hair type</label><select id="hair"><option value="straight">Straight</option><option value="wavy">Wavy</option><option value="curly">Curly</option><option value="coily">Coily</option><option value="not-sure">Not sure</option></select>
+<label for="length">Current hair length</label><select id="length"><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option></select>
+<label for="upkeep">How much styling time do you want?</label><select id="upkeep"><option value="low">Low maintenance</option><option value="medium">A few minutes</option><option value="high">Happy to style it</option></select>
+<label for="goal">What would you like help with?</label><select id="goal"><option value="hair">Haircut ideas</option><option value="groom">Simple grooming</option><option value="skin">Basic skincare</option><option value="glasses">Glasses and accessories</option><option value="all">A bit of everything</option></select>
+<label for="vibe">Style direction (optional)</label><select id="vibe"><option value="natural">Natural and relaxed</option><option value="neat">Neat and classic</option><option value="textured">Textured and modern</option><option value="bold">More expressive</option></select>
+<div class="actions"><button id="generate">Get my suggestions</button></div>
+</section>
+</div>
+<section class="card result" id="result" aria-live="polite">
+<h2>Your style suggestions</h2><p id="intro"></p><div id="tips"></div>
+<p class="note">These are general styling ideas, not a diagnosis or an objective assessment of your face. You can show the haircut suggestions to a barber and ask what suits your hair growth and routine.</p>
+<div class="actions"><button class="secondary" id="reset">Edit answers</button></div>
+</section>
+<section class="card">
+<h2>03 / A sensible baseline</h2>
+<div class="tip"><strong>Skincare</strong>Use a gentle cleanser, a moisturiser that suits your skin, and broad-spectrum SPF 30+ in the daytime. Introduce new products one at a time.</div>
+<div class="tip"><strong>Grooming</strong>Keep grooming comfortable and simple. There is no need to change natural features to look presentable.</div>
+<div class="tip"><strong>Haircut planning</strong>Bring reference photos to your barber, explain how much daily styling you are willing to do, and ask how the cut will grow out.</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$('photo').addEventListener('change',e=>{
+ const file=e.target.files&&e.target.files[0]; if(!file)return;
+ if(!file.type.startsWith('image/'))return;
+ const url=URL.createObjectURL(file); $('preview').src=url;
+ $('preview').style.display='block'; $('placeholder').style.display='none';
+});
+$('generate').addEventListener('click',()=>{
+ const hair=$('hair').value,len=$('length').value,up=$('upkeep').value,goal=$('goal').value,vibe=$('vibe').value;
+ const tips=[];
+ const hairNames={straight:'straight',wavy:'wavy',curly:'curly',coily:'coily','not-sure':'your natural'};
+ if(goal==='hair'||goal==='all'){
+  let cut;
+  if(up==='low') cut = len==='short'?'a tidy short cut with a soft taper and natural finish':len==='medium'?'a medium-length layered cut that can air-dry':'long layers with a simple shape-up';
+  else if(vibe==='textured') cut='a textured crop or layered cut that works with your natural movement';
+  else if(vibe==='neat') cut='a classic, softly layered shape with clean edges';
+  else cut='a shape that keeps your natural texture and movement, with layers if needed';
+  tips.push(['Haircut direction',`Consider ${cut}. Ask your barber to adapt it to your ${hairNames[hair]} hair and show you how it looks without heavy product.`]);
+  tips.push(['Styling routine',up==='low'?'Try a small amount of lightweight leave-in product only if your hair needs it; avoid a routine that takes more time than you want.':up==='medium'?'Try a light styling cream or mousse suited to your hair type, then shape with your fingers.':'Experiment with a small amount of product and adjust gradually; more product does not automatically mean better results.']);
+ }
+ if(goal==='groom'||goal==='all'){
+  tips.push(['Grooming', 'Keep a simple, comfortable routine: clean hair, moisturised skin, and tidy facial hair only if you choose to have it. Natural features do not need correcting.']);
+ }
+ if(goal==='skin'||goal==='all'){
+  tips.push(['Basic skincare','Morning: gentle cleanse (or rinse), moisturiser, SPF 30+. Evening: gentle cleanser and moisturiser. If a product stings or irritates your skin, stop using it.']);
+ }
+ if(goal==='glasses'||goal==='all'){
+  tips.push(['Glasses and accessories','Try on a few frame shapes in person and compare comfort, fit, and whether you like the overall style. Frame size and fit matter more than chasing a particular face-shape rule.']);
+ }
+ if(!tips.length) tips.push(['Start simple','Choose one small change you actually want to try, then see whether it fits your routine.']);
+ $('intro').textContent=`Based on your ${hairNames[hair]} hair, ${len} length, and ${up==='low'?'low-maintenance':up==='medium'?'quick':'flexible'} styling preference:`;
+ $('tips').innerHTML=tips.map(([a,b])=>`<div class="tip"><strong>${a}</strong>${b}</div>`).join('');
+ $('result').style.display='block'; $('result').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('reset').addEventListener('click',()=>{$('result').style.display='none';window.scrollTo({top:0,behavior:'smooth'});});
+</script>
+</body></html>
